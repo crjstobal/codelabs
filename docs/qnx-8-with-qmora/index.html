@@ -1,0 +1,232 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Build, Run and Debug QNX 8.0 Programs on a Mac with qMora</title>
+
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="../js/codelab-elements.css">
+
+  
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+
+     
+    google-codelab #done {
+      display: none !important;
+    }
+  </style>
+
+</head>
+<body>
+
+  <google-codelab-analytics gaid="UA-49880327-14" ga4id=""></google-codelab-analytics>
+
+  <google-codelab codelab-gaid=""
+                  codelab-ga4id=""
+                  id="qnx-8-with-qmora"
+                  title="Build, Run and Debug QNX 8.0 Programs on a Mac with qMora"
+                  environment="web"
+                  feedback-link="https://github.com/qnx/codelabs/issues">
+    
+      <google-codelab-step label="Overview" duration="2">
+        <p>QNX&#39;s host tools run on Linux and Windows, not on macOS. <a href="https://github.com/crjstobal/qmora" target="_blank">qMora</a> is a free, open-source (MIT) native Mac app that fills that gap: it installs QNX SDP 8.0 for you, runs QNX 8.0 targets in QEMU on your Mac, and lets you build, run and debug QNX programs from one window.</p>
+<p><strong>Note:</strong> qMora is an independent project, not affiliated with or endorsed by QNX or BlackBerry. QNX is a trademark of BlackBerry Limited.</p>
+<h2 class="checklist" is-upgraded>What you&#39;ll learn</h2>
+<ul class="checklist">
+<li>How to install QNX SDP 8.0 and a first QNX 8.0 target on a Mac with one click</li>
+<li>How to create, build and run a QNX program on the target</li>
+<li>How to debug it on QNX with breakpoints</li>
+<li>How QNX priorities keep a control loop on time while the CPU is fully loaded</li>
+<li>How to let an AI coding assistant build and run code on your QNX target</li>
+</ul>
+<h2 is-upgraded>What you&#39;ll need</h2>
+<ul>
+<li>A Mac with Apple Silicon (M1 or later) and macOS 26 or later</li>
+<li>A free myQNX account with a <strong>QNX Everywhere</strong> license (see the <a href="https://qnx.github.io/codelabs/get-non-commercial-qnx-license/" target="_blank">Get a non-commercial QNX license</a> codelab)</li>
+<li>About 8 GB of free disk space</li>
+</ul>
+<p>Everything in this codelab was run on an M1 Max with macOS 27, starting from a Mac with no QNX on it.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Install qMora" duration="1">
+        <ol type="1">
+<li>Download the latest <code>qMora-<version>.dmg</code> from <a href="https://github.com/crjstobal/qmora/releases/latest" target="_blank">github.com/crjstobal/qmora/releases/latest</a>.</li>
+<li>Open it and drag qMora to Applications. The app is signed and notarized, so macOS opens it without warnings.</li>
+</ol>
+<p class="image-container"><img alt="The qMora disk image in Finder: drag qMora to Applications" src="img/8a8b07f7cb5fd7cf.jpg"></p>
+<ol type="1" start="3">
+<li>Open qMora. The first launch explains what it is and lists everything it will install before it touches anything.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Install QNX with one click" duration="10">
+        <p>Open <strong>Setup</strong> in the sidebar. It lists each step, what it is for, and whether it is already on your Mac:</p>
+<ul>
+<li><strong>Homebrew</strong> and <strong>QEMU</strong>, the emulator that runs QNX</li>
+<li>A <strong>Linux container</strong> (Apple&#39;s <code>container</code> tool, Ubuntu 22.04 amd64 through Rosetta), because QNX&#39;s build tools are x86_64 Linux programs</li>
+<li>The <strong>QNX Software Center</strong> (installed headless) and your <strong>QNX license</strong></li>
+<li><strong>QNX SDP 8.0</strong>: the compiler, headers and libraries (about 3.6 GB)</li>
+<li>A first <strong>QNX 8.0 target image</strong> for QEMU, built with <code>mkqnximage</code></li>
+</ul>
+<p class="image-container"><img alt="qMora Setup before installing anything QNX: license, SDK and target image still missing" src="img/b319c5612f5964c7.jpg"></p>
+<p>Press <strong>Install All</strong>. qMora asks for your myQNX account once and keeps it in the macOS Keychain. The license key is optional: without it, qMora activates the license already deployed to your account.</p>
+<p>Every command qMora runs appears in the log at the bottom of the window, so nothing is a black box. On a clean Mac the whole install took about 8 minutes.</p>
+<p class="image-container"><img alt="Setup at 100 percent: license activated, QNX SDP 8.0 installed in ~/qnx800 and the target image built" src="img/30fed2a42c8b96bc.jpg"></p>
+<p><strong>Note:</strong> The last step, <strong>Hardware acceleration</strong>, is optional. Stock QEMU can&#39;t boot QNX 8.0 under Apple&#39;s hardware virtualization (hvf), so this step builds QEMU with a small patch that fixes it (about 3 to 9 minutes). Without it, the target runs under QEMU&#39;s software emulation, which is fine for everything in this codelab except the timing numbers.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Start a QNX 8.0 target" duration="2">
+        <p>A <strong>target</strong> is a QNX 8.0 system for 64-bit ARM (aarch64le), emulated by QEMU. Setup created one called <strong>Default</strong>. You can make more with <strong>+</strong> next to Targets: pick a size (from 1 CPU and 512 MB to 4 CPUs and 2 GB, or your own values) and qMora builds the image and gives the target its own disk and SSH port, so several can run at once.</p>
+<p class="image-container"><img alt="The New Target sheet with four sizes: Small, Standard, Multicore and Custom" src="img/20f2312710a74b10.jpg"></p>
+<ol type="1">
+<li>Select <strong>Default</strong> in the sidebar and press <strong>Start</strong>.</li>
+<li>Watch the QNX boot console. When SSH answers, qMora compiles a small test program, runs it on QNX and shows its output in green: that proves the whole chain (container, <code>qcc</code>, QEMU, SSH) works.</li>
+<li>Press <strong>Open Terminal</strong> for a root shell on the target. Try <code>uname -a</code> and <code>pidin</code>.</li>
+</ol>
+<p class="image-container"><img alt="A QNX 8.0 target running on a Mac: booted in 7.9 seconds, 20 processes, 104 threads, and a test program&amp;rsquo;s output" src="img/ae3468bb72a77ba0.jpg"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Create a project" duration="2">
+        <p>Press <strong>+</strong> next to <strong>Projects</strong>. Each template is a small program that shows one thing QNX does differently:</p>
+<ul>
+<li><strong>Hello QNX</strong>: the system page, thread priorities and the clock</li>
+<li><strong>Message Passing</strong>: a client and a server talking with <code>MsgSend</code>, <code>MsgReceive</code> and <code>MsgReply</code></li>
+<li><strong>Resource Manager</strong>: your own <code>/dev/qmora</code>, served by an ordinary process</li>
+</ul>
+<p class="image-container"><img alt="The New Project sheet with three templates: Hello QNX, Message Passing and Resource Manager" src="img/930596a2deb705fc.jpg"></p>
+<p>Choose <strong>Hello QNX</strong>, keep <strong>Default</strong> as the target, and press <strong>Create</strong>.</p>
+<p><strong>Note: QNX Samples</strong> in the same sheet opens a gallery of 49 official examples from QNX&#39;s GitHub and GitLab. Each card says whether it runs on the emulated target or only builds there, and <strong>Import</strong> downloads it with a recipe so qMora can build and run it.</p>
+<p class="image-container"><img alt="The QNX Samples gallery with official samples by category" src="img/5c88cb825a3bea66.jpg"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run on QNX" duration="3">
+        <p>The project&#39;s files appear in the sidebar. Open <code>src/hello.c</code>.</p>
+<ul>
+<li>The editor runs <code>clangd</code> against the SDP&#39;s own headers, so the errors it shows are real QNX errors, not Linux ones.</li>
+<li>On the right, <strong>QNX in this file</strong> explains every QNX-specific call in the open file, such as <code>_syspage_ptr</code> and <code>pthread_getschedparam</code>.</li>
+</ul>
+<p>Press <strong>Run</strong> (⌘R). qMora builds the program with <code>make</code> and <code>qcc -Vgcc_ntoaarch64le</code> in the container, copies it to the target and runs it there. The output comes back from QNX:</p>
+<pre><code>Hello from QNX 8.0.0 on QEMU_virt (host &#34;default&#34;)
+CPUs in the system page: 2
+Process ..., main thread at priority 10 (round robin scheduling)
+Clock tick: 1000 us
+</code></pre>
+<p class="image-container"><img alt="The qMora editor with hello.c, the QNX in this file panel, and the program&amp;rsquo;s output from QNX" src="img/8ecf05edd17bbf4.jpg"></p>
+<p>Priority 10 with round-robin scheduling is QNX&#39;s default for a program started from a shell. Change something in <code>hello.c</code>, press <strong>Run</strong> again, and see the new output.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Debug on QNX" duration="3">
+        <p>Create a second project from the <strong>Message Passing</strong> template and open <code>src/server.c</code>.</p>
+<ol type="1">
+<li>Click the line number of the <code>name_attach</code> call to set a breakpoint.</li>
+<li>Press <strong>Debug</strong> (⌥⌘R). qMora starts QNX&#39;s <code>pdebug</code> on the target and drives the SDP&#39;s <code>ntoaarch64-gdb</code>.</li>
+<li>The server stops at your breakpoint, on QNX. The call stack and variables appear in the panel below.</li>
+<li>Use the toolbar to step over, into or out, or to continue.</li>
+</ol>
+<p class="image-container"><img alt="The message passing server paused at a breakpoint on name_attach, with the call stack and variables" src="img/e8ad255363faecc3.jpg"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Watch QNX keep a deadline under load" duration="5">
+        <p>This is what makes QNX a real-time OS: the highest-priority ready thread always runs, whatever else the machine is doing. qMora&#39;s <strong>Lab</strong> lets you see it.</p>
+<p>Open <strong>Real-time</strong> under Lab and press <strong>Run Experiment</strong>. On your target:</p>
+<ul>
+<li>a <strong>sensor</strong> thread at priority 200 fires every millisecond and wakes a <strong>control loop</strong> with a QNX pulse (<code>MsgSendPulse</code>)</li>
+<li>the control loop measures how long it took to react, with <code>ClockCycles()</code></li>
+<li>a busy thread on every CPU at priority 9 plays the part of an AI model hogging the machine</li>
+</ul>
+<p>The experiment moves the control loop between priority 63 (above the load), 9 (the same as the load) and back:</p>
+<p class="image-container"><img alt="Results: at priority 63 with the load on, 1 microsecond on average and no deadline missed; at priority 9, most deadlines missed" src="img/3dbef69f8224fa14.jpg"></p>
+<p>Same program, same load, two priorities. At 63, the loop answers in about a microsecond and never misses its 1 ms deadline (with hardware acceleration). At 9, it competes with the load and misses most of them.</p>
+<p>Two more experiments are under Lab:</p>
+<ul>
+<li><strong>Kernel Trace</strong> records every thread switch, pulse and interrupt with <code>tracelogger</code> and draws them on a timeline. Zoom in to see the sensor&#39;s pulse wake the control loop, which takes the CPU from the load.</li>
+</ul>
+<p class="image-container"><img alt="Kernel trace: every millisecond the sensor pulses the control loop, which preempts the load" src="img/a77ffaae0e7a5d19.jpg"></p>
+<ul>
+<li><strong>Resilience</strong> crashes a driver (a resource manager) on purpose. With QNX&#39;s High Availability Manager watching, it is back in about 21 ms, and every other process keeps running with the same PID.</li>
+</ul>
+<p class="image-container"><img alt="The Resilience lab: the driver restarted by ham in 21 ms while every other process kept its PID" src="img/424bda9ee53d103c.jpg"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Let your AI assistant work on QNX" duration="3">
+        <p>AI coding assistants know Linux far better than QNX: they reach for <code>epoll</code> and <code>eventfd</code>, which QNX doesn&#39;t have. Open <strong>AI Assistants</strong> under Learn:</p>
+<ol type="1">
+<li><strong>Connect</strong> your assistant: Claude Code, Codex, Cursor, VS Code (GitHub Copilot), Windsurf, Gemini CLI, Claude Desktop or Zed. qMora edits the assistant&#39;s own settings and keeps a backup.</li>
+<li><strong>Install the skill </strong><code>qnx-qmora</code>, which tells the assistant how QNX differs from Linux and when to use each tool.</li>
+<li>Optionally, build the <strong>QNX documentation index</strong>: the SDP&#39;s 5,000+ pages, searchable on your Mac by keyword and by meaning (5 to 20 minutes, once). Nothing leaves your machine.</li>
+</ol>
+<p class="image-container"><img alt="The AI Assistants page: assistants to connect, the documentation index, the QNX skill and the twelve MCP tools" src="img/704d1f0ed4ea837b.jpg"></p>
+<p>The assistant now has qMora&#39;s MCP server, with 12 tools: check what is installed, start a target, create, build and run projects, run commands on the target, list threads with their priorities, measure latency, list the samples, and search the docs. Try asking it:</p>
+<pre><code>Start my QNX target, create a message passing project, run it,
+and show me the server&#39;s threads and their priorities.
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Congratulations" duration="1">
+        <p>You have:</p>
+<ul>
+<li>Installed QNX SDP 8.0 and a QNX 8.0 target on an Apple Silicon Mac with one click</li>
+<li>Built and run a QNX program on the target, and debugged one on QNX with breakpoints</li>
+<li>Watched QNX keep a 1 ms deadline under full CPU load, thanks to priorities</li>
+<li>Given your AI assistant tools to build and run code on QNX</li>
+</ul>
+<h2 is-upgraded>Where to go next</h2>
+<ul>
+<li>The step-by-step version, with every command qMora runs underneath: <a href="https://javi.link/qnx-8-on-apple-silicon-mac/" target="_blank">QNX 8.0 on an Apple Silicon Mac</a></li>
+<li>qMora&#39;s source code, the QEMU patch for hardware acceleration, and the MCP server: <a href="https://github.com/crjstobal/qmora" target="_blank">github.com/crjstobal/qmora</a></li>
+<li>QNX&#39;s official samples: <a href="https://github.com/qnx" target="_blank">github.com/qnx</a> and <a href="https://gitlab.com/qnx" target="_blank">gitlab.com/qnx</a></li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="../js/native-shim.js"></script>
+  <script src="../js/custom-elements.min.js"></script>
+  <script src="../js/prettify.js"></script>
+  <script src="../js/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+  <script>
+    
+    navigation.addEventListener("navigate", (event) => {
+    const url = new URL(event.destination.url);
+
+    if (url.pathname == "/") {
+      window.location.href = "https://qnx.github.io/codelabs/";
+    }
+  });
+  </script>
+
+</body>
+</html>

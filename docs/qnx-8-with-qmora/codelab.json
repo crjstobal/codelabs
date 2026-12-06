@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-06T08:43:38+02:00",
+  "id": "qnx-8-with-qmora",
+  "duration": 32,
+  "title": "Build, Run and Debug QNX 8.0 Programs on a Mac with qMora",
+  "authors": "Javier Cristobal",
+  "summary": "Go from a clean Apple Silicon Mac to QNX 8.0 running in QEMU with one click, then build, run and debug a QNX program on it, watch QNX’s real-time scheduler under load, and let your AI coding assistant do the same.",
+  "source": "markdown/qnx-8-with-qmora/qnx-8-with-qmora.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "gettingstarted",
+    "ai\u0026ml"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/qnx/codelabs/issues",
+  "url": "qnx-8-with-qmora"
+}

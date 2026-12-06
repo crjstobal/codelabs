@@ -1,5 +1,25 @@
 window.CODELABS = [
   {
+    "id": "qnx-8-with-qmora",
+    "title": "Build, Run and Debug QNX 8.0 Programs on a Mac with qMora",
+    "summary": "Go from a clean Apple Silicon Mac to QNX 8.0 running in QEMU with one click, then build, run and debug a QNX program on it, watch QNX’s real-time scheduler under load, and let your AI coding assistant do the same.",
+    "authors": "Javier Cristobal",
+    "href": "qnx-8-with-qmora/index.html",
+    "duration": 32,
+    "updated": "2026-12-06T08:43:38+02:00",
+    "published": "2026-12-06",
+    "featured": false,
+    "topics": [
+      "Getting Started",
+      "AI & ML"
+    ],
+    "level": "beginner",
+    "platforms": [
+      "QEMU",
+      "macOS"
+    ]
+  },
+  {
     "id": "qnx-oss-self-hosted-contribution-guidelines",
     "title": "Contributing Self-Hosted Open-Source Packages to QNX OSS",
     "summary": "The requirements, best practices and submission workflow for contributing APKBUILD packages to qnx-ports for publication on oss.qnx.com.",
